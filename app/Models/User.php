@@ -30,6 +30,23 @@ class User extends Authenticatable
         ];
     }
 
+    public const ROLES = ['admin', 'agent', 'viewer'];
+
+    public function canWorkTickets(): bool
+    {
+        return in_array($this->role, ['admin', 'agent'], true);
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
     public function createdTickets()  
     { 
         return $this->hasMany(Ticket::class, 'created_by'); 
