@@ -23,3 +23,6 @@ class Ticket extends Model
     public function assignee()     { return $this->belongsTo(User::class, 'assigned_to'); }
     public function comments()     { return $this->hasMany(Comment::class); }
 }
+
+
+                                   

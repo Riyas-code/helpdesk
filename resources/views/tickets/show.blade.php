@@ -46,17 +46,42 @@
 
             <div class="bg-white shadow-sm sm:rounded-lg p-6">
                 <h4 class="font-semibold text-gray-900">Comments ({{ $ticket->comments->count() }})</h4>
-
+            
                 @forelse ($ticket->comments as $comment)
                     <div class="mt-4 border-t pt-3 text-sm">
-                        <div class="text-gray-500">
-                            {{ $comment->user?->name ?? 'Deleted user' }} - {{ $comment->created_at->diffForHumans() }}
+                        <div class="flex items-center justify-between">
+                            <div class="text-gray-500">
+                                {{ $comment->user?->name ?? 'Deleted user' }} - {{ $comment->created_at->diffForHumans() }}
+                            </div>
+            
+                            @can('delete', $comment)
+                                <form method="POST" action="{{ route('comments.destroy', $comment) }}"
+                                      onsubmit="return confirm('Delete this comment?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="text-red-600 underline text-xs">Delete comment</button>
+                                </form>
+                            @endcan
                         </div>
                         <p class="mt-1 text-gray-800 whitespace-pre-line">{{ $comment->body }}</p>
                     </div>
                 @empty
                     <p class="mt-3 text-sm text-gray-500">No comments yet.</p>
                 @endforelse
+            
+                @can('create', [\App\Models\Comment::class, $ticket])
+                    <form method="POST" action="{{ route('tickets.comments.store', $ticket) }}" class="mt-6 border-t pt-4">
+                        @csrf
+                        <x-input-label for="body" value="Add a comment" />
+                        <textarea id="body" name="body" rows="3" required
+                                  class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">{{ old('body') }}</textarea>
+                        <x-input-error :messages="$errors->get('body')" class="mt-2" />
+            
+                        <div class="mt-3">
+                            <x-primary-button>Add comment</x-primary-button>
+                        </div>
+                    </form>
+                @endcan
             </div>
         </div>
     </div>

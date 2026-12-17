@@ -69,6 +69,9 @@ class TicketController extends Controller
             'comments' => fn ($q) => $q->oldest()->with('user:id,name'),
         ]);
 
+        // Reuse the ticket we already have, so policies don't trigger a query per comment.
+        $ticket->comments->each->setRelation('ticket', $ticket);
+
         if ($request->expectsJson()) {
             return response()->json($ticket);
         }
