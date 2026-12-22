@@ -21,7 +21,7 @@ it('issues a token for valid credentials', function () {
         'email'       => $this->agent->email,
         'password'    => 'password',
         'device_name' => 'tests',
-    ])->assertOk()->assertJsonStructure(['token']);
+    ])->assertOk()->assertJsonStructure(['token', 'abilities', 'expires_at']);
 
     expect($this->agent->tokens()->count())->toBe(1);
 });
@@ -74,7 +74,7 @@ it('lists only the organizations tickets, with assignee and comment count', func
     Comment::factory()->count(2)->create(['ticket_id' => $this->ticket->id, 'user_id' => $this->agent->id]);
     Ticket::factory()->count(3)->create(['organization_id' => Organization::factory()->create()->id]);
 
-    Sanctum::actingAs($this->viewer);
+    Sanctum::actingAs($this->viewer, ['*']);
 
     $this->getJson('/api/tickets')
         ->assertOk()
@@ -85,7 +85,7 @@ it('lists only the organizations tickets, with assignee and comment count', func
 });
 
 it('creates a ticket through the API', function () {
-    Sanctum::actingAs($this->agent);
+    Sanctum::actingAs($this->agent, ['*']);
 
     $this->postJson('/api/tickets', ['subject' => 'API ticket', 'body' => 'Created by token.', 'priority' => 'high'])
         ->assertCreated()
@@ -101,7 +101,7 @@ it('creates a ticket through the API', function () {
 
 it('applies the same role rules as the web app', function (string $role, string $method, string $uri, array $payload, bool $allowed) {
     $user = User::factory()->create(['organization_id' => $this->org->id, 'role' => $role]);
-    Sanctum::actingAs($user);
+    Sanctum::actingAs($user, ['*']);
 
     $uri = str_replace('{ticket}', $this->ticket->id, $uri);
     $response = $this->json($method, $uri, $payload);
@@ -120,7 +120,7 @@ it('hides other organizations tickets and comments', function () {
     $outsider = User::factory()->create(['organization_id' => Organization::factory()->create()->id, 'role' => 'admin']);
     $comment  = Comment::factory()->create(['ticket_id' => $this->ticket->id, 'user_id' => $this->agent->id]);
 
-    Sanctum::actingAs($outsider);
+    Sanctum::actingAs($outsider, ['*']);
 
     $this->getJson("/api/tickets/{$this->ticket->id}")->assertNotFound();
     $this->putJson("/api/tickets/{$this->ticket->id}", ['subject' => 'Hacked'])->assertNotFound();
@@ -132,7 +132,7 @@ it('hides other organizations tickets and comments', function () {
 // ---------- comments
 
 it('adds, lists and deletes comments through the API', function () {
-    Sanctum::actingAs($this->agent);
+    Sanctum::actingAs($this->agent, ['*']);
 
     $id = $this->postJson("/api/tickets/{$this->ticket->id}/comments", ['body' => 'First note'])
         ->assertCreated()

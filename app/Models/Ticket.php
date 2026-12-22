@@ -15,7 +15,7 @@ class Ticket extends Model
 
     protected $fillable = [
         'organization_id', 'created_by', 'assigned_to',
-        'subject', 'body', 'status', 'priority',
+        'subject', 'body', 'status', 'priority', 'requester_name', 'requester_email',
     ];
 
     public function organization() { return $this->belongsTo(Organization::class); }
